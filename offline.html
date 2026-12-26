@@ -1,0 +1,1723 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="SG CPF Split &amp; Ceiling — offline Singapore CPF contribution, OA/SA/MA/RA allocation, monthly OW ceiling ($7,400/$8,000), and $102,000 annual ceiling calculator (2025–2026).">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SG CPF Split &amp; Ceiling">
+  <meta property="og:description" content="Calculate Singapore CPF employee/employer splits, OA/SA/MA/RA allocation, monthly OW caps ($7,400/$8,000), and $102k annual bonus ceiling offline.">
+  <title>SG CPF Split &amp; Ceiling</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --ochre: #b57c2e;
+  --slate: #3b6e75;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="owCapped"],
+.status-pill[data-status="lowWage"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="awCapped"],
+.status-pill[data-status="bothCapped"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#takeHomeValue {
+  font-size: clamp(2.1rem, 7vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+  flex-wrap: wrap;
+}
+
+.hero-foot > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+.accent-text { color: var(--accent) }
+
+.split-block {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.split-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#splitBarSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.split-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.split-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: none;
+}
+.dot-oa { background: var(--accent) }
+.dot-sa { background: var(--ochre) }
+.dot-ma { background: var(--slate) }
+
+.split-cell strong { font-size: 0.95rem }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.age-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
+  min-height: 50px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong {
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-btn small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-btn[aria-pressed="true"] small { color: #e6eee9 }
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 52px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.swatch-ow { background: var(--accent) }
+.swatch-aw { background: var(--ochre) }
+.swatch-ex { background: #c6c3b6 }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+}
+
+#ceilingSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.bd-cell span { font-size: 0.74rem; color: var(--muted) }
+.bd-cell strong { font-size: 0.92rem }
+
+#annualSplitLine { margin: 0 }
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .mode-row { grid-template-columns: 1fr }
+  .num-grid { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .split-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.btn-share {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-btn {
+  width: 100%;
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-block: 6px;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">SG CPF Split &amp; Ceiling</strong>
+          <span class="region-badge" data-text="regionBadge">SG Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Monthly net take-home cash</span>
+        <span id="statusPill" class="status-pill" data-status="within">Within caps</span>
+      </div>
+      <div class="hero-metric">
+        <output id="takeHomeValue" dir="ltr">S$6,000</output>
+        <span id="heroSub" class="sub-metric num"></span>
+      </div>
+      <div class="hero-foot">
+        <div>
+          <span class="muted" data-text="totalCpfLabel">Total monthly CPF</span>
+          <small id="totalCpfMeta" class="muted num"></small>
+        </div>
+        <strong id="totalCpfValue" class="num" dir="ltr">S$2,775</strong>
+      </div>
+      <div class="split-block">
+        <div class="split-head">
+          <span class="label" data-text="splitHeading">Monthly Account Split</span>
+          <small id="raNote" class="muted" hidden data-text="raRedirectNote">RA redirected to OA (FRS met)</small>
+        </div>
+        <svg id="splitBarSvg" viewBox="0 0 600 22" role="img" aria-label="CPF account allocation split bar"></svg>
+        <div class="split-grid">
+          <div class="split-cell">
+            <span class="split-tag"><i class="dot dot-oa"></i><span data-text="oaLabel">Ordinary (OA)</span></span>
+            <strong id="splitOaVal" class="num" dir="ltr">S$0</strong>
+            <small id="splitOaPct" class="muted num" dir="ltr">0%</small>
+          </div>
+          <div class="split-cell">
+            <span class="split-tag"><i class="dot dot-sa"></i><span id="retLabel" data-text="saLabel">Special (SA)</span></span>
+            <strong id="splitSaVal" class="num" dir="ltr">S$0</strong>
+            <small id="splitSaPct" class="muted num" dir="ltr">0%</small>
+          </div>
+          <div class="split-cell">
+            <span class="split-tag"><i class="dot dot-ma"></i><span data-text="maLabel">MediSave (MA)</span></span>
+            <strong id="splitMaVal" class="num" dir="ltr">S$0</strong>
+            <small id="splitMaPct" class="muted num" dir="ltr">0%</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="yearLabel">Policy year &amp; OW ceiling</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-year="2026" data-text="year2026">2026 · $8,000/mo cap</button>
+          <button type="button" class="mode-btn" data-year="2025" data-text="year2025">2025 · $7,400/mo cap</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="ageLabel">Age band (Citizen / 3rd-yr+ PR)</span>
+        <div class="age-grid" role="group">
+          <button type="button" class="seg-btn" data-age="le35"><strong data-text="age_le35">≤35</strong><small class="age-rate">37%</small></button>
+          <button type="button" class="seg-btn" data-age="36to45"><strong data-text="age_36to45">36–45</strong><small class="age-rate">37%</small></button>
+          <button type="button" class="seg-btn" data-age="46to50"><strong data-text="age_46to50">46–50</strong><small class="age-rate">37%</small></button>
+          <button type="button" class="seg-btn" data-age="51to55"><strong data-text="age_51to55">51–55</strong><small class="age-rate">37%</small></button>
+          <button type="button" class="seg-btn" data-age="56to60"><strong data-text="age_56to60">56–60</strong><small class="age-rate">34%</small></button>
+          <button type="button" class="seg-btn" data-age="61to65"><strong data-text="age_61to65">61–65</strong><small class="age-rate">25%</small></button>
+          <button type="button" class="seg-btn" data-age="66to70"><strong data-text="age_66to70">66–70</strong><small class="age-rate">16.5%</small></button>
+          <button type="button" class="seg-btn" data-age="gt70"><strong data-text="age_gt70">&gt;70</strong><small class="age-rate">12.5%</small></button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="owInput" class="label" data-text="owLabel">Monthly Ordinary Wage (S$)</label>
+          <div class="stepper">
+            <button id="owDown" type="button" aria-label="-500">−500</button>
+            <input id="owInput" type="number" inputmode="numeric" min="0" max="50000" step="100" value="7500">
+            <button id="owUp" type="button" aria-label="+500">+500</button>
+          </div>
+          <input id="owRange" type="range" min="1000" max="15000" step="100" value="7500" aria-label="Monthly Ordinary Wage slider">
+          <small id="owNote" class="muted num"></small>
+        </div>
+
+        <div class="field">
+          <label for="awInput" class="label" data-text="awLabel">Annual Bonus / AW (S$)</label>
+          <div class="stepper">
+            <button id="awDown" type="button" aria-label="-1000">−1k</button>
+            <input id="awInput" type="number" inputmode="numeric" min="0" max="300000" step="500" value="15000">
+            <button id="awUp" type="button" aria-label="+1000">+1k</button>
+          </div>
+          <input id="awRange" type="range" min="0" max="60000" step="500" value="15000" aria-label="Annual Bonus slider">
+          <small id="awNote" class="muted num"></small>
+        </div>
+      </div>
+    </section>
+
+    <section class="card annual-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="annualTitle">Annual $102k Ceiling &amp; Bonus Cap</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-ow"></i><span data-text="legOw">Capped OW</span></span>
+          <span class="leg-item"><i class="swatch swatch-aw"></i><span data-text="legAw">Eligible AW</span></span>
+          <span class="leg-item"><i class="swatch swatch-ex"></i><span data-text="legExempt">Exempt</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="ceilingSvg" viewBox="0 0 640 76" role="img" aria-label="Annual 102k CPF ceiling bar"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdAnnualOw">12m Capped OW</span>
+          <strong id="bdAnnualOw" class="num" dir="ltr">S$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdAwCap">AW Ceiling Left</span>
+          <strong id="bdAwCap" class="num" dir="ltr">S$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdEligAw">Bonus w/ CPF</span>
+          <strong id="bdEligAw" class="num" dir="ltr">S$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdAnnualCpf">Annual Total CPF</span>
+          <strong id="bdAnnualCpf" class="num accent-text" dir="ltr">S$0</strong>
+        </div>
+      </div>
+
+      <p id="annualSplitLine" class="muted num"></p>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" class="btn-share" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="frsHeading">Senior RA / FRS Option (Age &gt;55)</h3>
+      <button id="frsBtn" type="button" class="rule-btn" aria-pressed="false" data-text="frsToggle">FRS already met in RA (route RA slice to OA)</button>
+      <p data-text="frsNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Official Constants</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sg-cpf-split&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Singapore-specific app: UI supports English (en) + Simplified Chinese (zh-CN).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "SG CPF Split & Ceiling",
+    "regionBadge": "SG Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "heroLabel": "Monthly net take-home cash",
+    "statusWithin": "Within caps",
+    "statusOwCapped": "OW capped at ${cap}/mo",
+    "statusAwCapped": "Annual $102k ceiling reached",
+    "statusBothCapped": "OW & $102k caps active",
+    "statusLowWage": "Low-wage phase-in (≤$750)",
+    "heroSub": "Employee CPF −${ee} · Employer CPF +${er}",
+    "totalCpfLabel": "Total monthly CPF",
+    "totalCpfMeta": "{pct}% of {elig} capped OW",
+    "splitHeading": "Monthly Account Split",
+    "oaLabel": "Ordinary (OA)",
+    "saLabel": "Special (SA)",
+    "raLabel": "Retirement (RA)",
+    "maLabel": "MediSave (MA)",
+    "raRedirectNote": "RA redirected to OA (FRS met)",
+    "yearLabel": "Policy year & OW ceiling",
+    "year2026": "2026 · $8,000/mo cap",
+    "year2025": "2025 · $7,400/mo cap",
+    "ageLabel": "Age band (Citizen / 3rd-yr+ PR)",
+    "age_le35": "≤35",
+    "age_36to45": "36–45",
+    "age_46to50": "46–50",
+    "age_51to55": "51–55",
+    "age_56to60": "56–60",
+    "age_61to65": "61–65",
+    "age_66to70": "66–70",
+    "age_gt70": ">70",
+    "owLabel": "Monthly Ordinary Wage (S$)",
+    "owSubExempt": "{excess}/mo above OW cap is CPF-exempt",
+    "owSubFull": "Full monthly OW attracts CPF",
+    "awLabel": "Annual Bonus / AW (S$)",
+    "awSubCap": "Remaining AW cap: {cap} (out of $102k)",
+    "annualTitle": "Annual $102k Ceiling & Bonus Cap",
+    "legOw": "Capped OW (12m)",
+    "legAw": "CPF-eligible AW",
+    "legExempt": "CPF-exempt",
+    "bdAnnualOw": "12m Capped OW",
+    "bdAwCap": "AW Ceiling Left",
+    "bdEligAw": "Bonus w/ CPF",
+    "bdAnnualCpf": "Annual Total CPF",
+    "annualSplitLine": "Annual split: OA ${oa} · {retLabel} ${saRa} · MA ${ma} · Annual take-home ${net}",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (SG CPF 2025–2026, Citizen / 3rd-yr+ PR >$750/mo). Not official financial, tax, or CPF Board advice.",
+    "frsHeading": "Senior RA / FRS Option (Age >55)",
+    "frsToggle": "FRS already met in RA (route RA slice to OA)",
+    "frsNote": "From Jan 2025, Special Account (SA) closes at age 55. Retirement allocations enter the Retirement Account (RA) up to the Full Retirement Sum (FRS), then overflow into Ordinary Account (OA).",
+    "regionHeading": "Applicable Region & Official Constants",
+    "regionNotice": "Designed strictly for Singapore (SG) CPF Board 2025–2026 contribution rates, OW monthly ceilings ($7,400 in 2025; $8,000 in 2026), and the $102,000 annual salary ceiling (AW ceiling = $102,000 − annual eligible OW). Assumes Singapore Citizen or 3rd-year+ SPR full rates; 1st/2nd-year SPR graduated rates differ. Confirm payroll deductions with your employer or CPF Board.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "SG CPF Split & Ceiling ({year}, Age {age})\nMonthly OW: S${ow} (capped S${eligOw}) -> Take-home S${takeHome}\nEmployee CPF: S${ee} ({eePct}%) · Employer CPF: S${er} ({erPct}%) · Total: S${tot}\nMonthly Split: OA S${oa} · {retLabel} S${saRa} · MA S${ma}\nAnnual Bonus (AW): S${aw} (eligible S${eligAw} / cap S${awCap})\nAnnual Total CPF: S${annCpf}"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "新加坡 CPF 缴纳与账户拆分",
+    "regionBadge": "仅限新加坡",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "说明与法规参数",
+    "close": "关闭",
+    "share": "分享",
+    "shareCopied": "已复制链接。",
+    "shareFailed": "无法分享或复制链接。",
+    "heroLabel": "每月税前扣 CPF 后实领现金",
+    "statusWithin": "未触及封顶",
+    "statusOwCapped": "月薪触及 ${cap} 封顶",
+    "statusAwCapped": "已达年薪 $102k 封顶",
+    "statusBothCapped": "月薪与年薪封顶同时生效",
+    "statusLowWage": "低薪过渡阶梯（≤$750）",
+    "heroSub": "雇员缴纳 −${ee} · 雇主缴纳 +${er}",
+    "totalCpfLabel": "每月 CPF 合计缴纳",
+    "totalCpfMeta": "计缴基数 {elig} × {pct}%",
+    "splitHeading": "每月账户拆分比例",
+    "oaLabel": "普通户头 (OA)",
+    "saLabel": "特别户头 (SA)",
+    "raLabel": "退休户头 (RA)",
+    "maLabel": "保健储蓄 (MA)",
+    "raRedirectNote": "已达 FRS，RA 份额转入 OA",
+    "yearLabel": "年度政策与月薪封顶 (OW Ceiling)",
+    "year2026": "2026 年 · 月薪封顶 $8,000",
+    "year2025": "2025 年 · 月薪封顶 $7,400",
+    "ageLabel": "年龄分段（公民 / 第 3 年起 PR）",
+    "age_le35": "≤35",
+    "age_36to45": "36–45",
+    "age_46to50": "46–50",
+    "age_51to55": "51–55",
+    "age_56to60": "56–60",
+    "age_61to65": "61–65",
+    "age_66to70": "66–70",
+    "age_gt70": ">70",
+    "owLabel": "每月常规薪资 OW (S$)",
+    "owSubExempt": "超出月薪封顶 {excess}/月 免缴 CPF",
+    "owSubFull": "全额计入每月 CPF 缴纳基数",
+    "awLabel": "年度花红 / 额外薪资 AW (S$)",
+    "awSubCap": "剩余花红上限：{cap}（年薪总顶 $102k）",
+    "annualTitle": "年度 $102,000 总封顶与花红上限",
+    "legOw": "12 个月计缴 OW",
+    "legAw": "计缴花红 (AW)",
+    "legExempt": "超限免缴部分",
+    "bdAnnualOw": "12 个月计缴 OW",
+    "bdAwCap": "剩余 AW 额度",
+    "bdEligAw": "计缴花红部分",
+    "bdAnnualCpf": "全年 CPF 合计",
+    "annualSplitLine": "全年入账：OA ${oa} · {retLabel} ${saRa} · MA ${ma} · 全年实领现金 ${net}",
+    "copySummary": "复制试算摘要",
+    "reset": "重置",
+    "copied": "试算摘要已复制到剪贴板。",
+    "copyFallback": "复制失败，请手动选中屏幕内容复制。",
+    "resetDone": "已恢复默认参数。",
+    "undo": "撤销",
+    "disclaimerShort": "仅供本机试算参考（新加坡 CPF 2025–2026 标准，公民及第 3 年起 PR 月薪 >$750），非正式法律、税务或 CPF 官方意见。",
+    "frsHeading": "55 岁以上退休户头选项",
+    "frsToggle": "RA 已存满全额退休存款 FRS（退休份额转入 OA）",
+    "frsNote": "自 2025 年 1 月起，年满 55 岁成员的特别户头 (SA) 关闭，退休分配份额将注入退休户头 (RA) 直至达到全额退休存款 (FRS)，超出部分改存入普通户头 (OA)。",
+    "regionHeading": "适用地区与官方常数依据",
+    "regionNotice": "本工具专用于新加坡（SG）中央公积金 CPF 2025–2026 年度费率、月薪普通工资上限（2025 年 S$7,400 / 2026 年 S$8,000）及年度 S$102,000 薪资总上限（AW 上限 = $102,000 − 全年计缴 OW）。按新加坡公民及第 3 年起永久居民全额费率计算（第 1、2 年 PR 过渡费率不同）。实际扣缴请以雇主工资单或 CPF 局为准。",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
+    "feedback": "反馈问题／建议／许愿",
+    "checkUpdate": "检查更新并安装",
+    "checking": "正在检查…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "summaryTemplate": "新加坡 CPF 缴纳与拆分（{year}年，年龄 {age}）\n月薪 OW：S${ow}（计缴基数 S${eligOw}）→ 实领现金 S${takeHome}\n雇员缴纳：S${ee} ({eePct}%) · 雇主缴纳：S${er} ({erPct}%) · 合计：S${tot}\n每月拆分：OA S${oa} · {retLabel} S${saRa} · MA S${ma}\n年度花红 AW：S${aw}（计缴 S${eligAw} / 上限 S${awCap}）\n全年 CPF 合计：S${annCpf}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    // Explicit script tag takes precedence over region per webapp-kit/languages.md.
+    if (parts.includes('hant')) return undefined;
+    if (parts.includes('hans')) return Object.hasOwn(messages, 'zh-CN') ? 'zh-CN' : undefined;
+    return parts.some(p => ['tw', 'hk', 'mo'].includes(p))
+      ? undefined
+      : (Object.hasOwn(messages, 'zh-CN') ? 'zh-CN' : undefined);
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Singapore CPF Contribution, Account Allocation & Wage Ceiling Model (2025–2026).
+// Applies to Singapore Citizens & 3rd-year+ SPRs earning > S$750/month (with phase-in <= S$750).
+
+const ANNUAL_CEILING = 102000;
+const OW_CEILING = Object.freeze({
+  '2025': 7400,
+  '2026': 8000
+});
+
+// Official CPF allocation ratios (out of total contribution) and contribution rates.
+// Effective Jan 2025, Special Account (SA) closes at age 55; retirement slice routes to RA (up to FRS).
+const CPF_TABLES = Object.freeze({
+  '2026': {
+    'le35':   { ee: 0.200, er: 0.170, total: 0.370, oa: 0.6217, sa: 0.1621, ma: 0.2162, account: 'SA' },
+    '36to45': { ee: 0.200, er: 0.170, total: 0.370, oa: 0.5677, sa: 0.1891, ma: 0.2432, account: 'SA' },
+    '46to50': { ee: 0.200, er: 0.170, total: 0.370, oa: 0.5136, sa: 0.2162, ma: 0.2702, account: 'SA' },
+    '51to55': { ee: 0.200, er: 0.170, total: 0.370, oa: 0.4055, sa: 0.3108, ma: 0.2837, account: 'SA' },
+    '56to60': { ee: 0.180, er: 0.160, total: 0.340, oa: 0.3530, sa: 0.3382, ma: 0.3088, account: 'RA' },
+    '61to65': { ee: 0.125, er: 0.125, total: 0.250, oa: 0.1400, sa: 0.4400, ma: 0.4200, account: 'RA' },
+    '66to70': { ee: 0.075, er: 0.090, total: 0.165, oa: 0.0607, sa: 0.3030, ma: 0.6363, account: 'RA' },
+    'gt70':   { ee: 0.050, er: 0.075, total: 0.125, oa: 0.0800, sa: 0.0800, ma: 0.8400, account: 'RA' }
+  },
+  '2025': {
+    'le35':   { ee: 0.200, er: 0.170, total: 0.370, oa: 0.6217, sa: 0.1621, ma: 0.2162, account: 'SA' },
+    '36to45': { ee: 0.200, er: 0.170, total: 0.370, oa: 0.5677, sa: 0.1891, ma: 0.2432, account: 'SA' },
+    '46to50': { ee: 0.200, er: 0.170, total: 0.370, oa: 0.5136, sa: 0.2162, ma: 0.2702, account: 'SA' },
+    '51to55': { ee: 0.200, er: 0.170, total: 0.370, oa: 0.4055, sa: 0.3108, ma: 0.2837, account: 'SA' },
+    '56to60': { ee: 0.170, er: 0.155, total: 0.325, oa: 0.3694, sa: 0.3076, ma: 0.3230, account: 'RA' },
+    '61to65': { ee: 0.115, er: 0.120, total: 0.235, oa: 0.1490, sa: 0.4042, ma: 0.4468, account: 'RA' },
+    '66to70': { ee: 0.075, er: 0.090, total: 0.165, oa: 0.0607, sa: 0.3030, ma: 0.6363, account: 'RA' },
+    'gt70':   { ee: 0.050, er: 0.075, total: 0.125, oa: 0.0800, sa: 0.0800, ma: 0.8400, account: 'RA' }
+  }
+});
+
+const AGE_BAND_ORDER = Object.freeze([
+  'le35', '36to45', '46to50', '51to55', '56to60', '61to65', '66to70', 'gt70'
+]);
+
+const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+
+function normalizeConfig(raw = {}) {
+  const year = raw.year === '2025' ? '2025' : '2026';
+  const ageBand = AGE_BAND_ORDER.includes(raw.ageBand) ? raw.ageBand : 'le35';
+  const monthlyOWRaw = Number(raw.monthlyOW);
+  const monthlyOW = Number.isFinite(monthlyOWRaw)
+    ? Math.max(0, Math.min(50000, Math.round(monthlyOWRaw)))
+    : 7500;
+  const annualBonusRaw = Number(raw.annualBonus);
+  const annualBonus = Number.isFinite(annualBonusRaw)
+    ? Math.max(0, Math.min(300000, Math.round(annualBonusRaw)))
+    : 15000;
+  const frsMet = Boolean(raw.frsMet);
+  return { year, ageBand, monthlyOW, annualBonus, frsMet };
+}
+
+// Compute CPF contribution & OA/SA/RA/MA split for an eligible wage amount.
+// Per CPF Board rounding: Total CPF rounded to nearest dollar, Employee CPF floored to nearest dollar,
+// Employer CPF = Total - Employee. Allocation computes MA first, then SA/RA, remainder to OA.
+function computeWageCpf(eligibleWage, bandRule, frsMet, isBonus = false) {
+  if (eligibleWage <= 0) {
+    return {
+      eligibleWage: 0,
+      totalCpf: 0,
+      employeeCpf: 0,
+      employerCpf: 0,
+      oa: 0,
+      saRa: 0,
+      ma: 0,
+      raRedirected: 0
+    };
+  }
+
+  let totalCpf = 0;
+  let employeeCpf = 0;
+  if (!isBonus && eligibleWage <= 50) {
+    totalCpf = 0;
+    employeeCpf = 0;
+  } else if (!isBonus && eligibleWage <= 500) {
+    totalCpf = Math.round(eligibleWage * bandRule.er);
+    employeeCpf = 0;
+  } else if (!isBonus && eligibleWage <= 750) {
+    employeeCpf = Math.floor(3 * bandRule.ee * (eligibleWage - 500));
+    totalCpf = Math.round(eligibleWage * bandRule.er) + employeeCpf;
+  } else {
+    totalCpf = Math.round(eligibleWage * bandRule.total);
+    employeeCpf = Math.floor(eligibleWage * bandRule.ee);
+  }
+  const employerCpf = Math.max(0, totalCpf - employeeCpf);
+
+  const ma = round2(totalCpf * bandRule.ma);
+  const saRaBase = round2(totalCpf * bandRule.sa);
+  const redirectRa = bandRule.account === 'RA' && frsMet;
+  const saRa = redirectRa ? 0 : saRaBase;
+  const raRedirected = redirectRa ? saRaBase : 0;
+  const oa = round2(Math.max(0, totalCpf - ma - saRa));
+
+  return {
+    eligibleWage,
+    totalCpf,
+    employeeCpf,
+    employerCpf,
+    oa,
+    saRa,
+    ma,
+    raRedirected
+  };
+}
+
+function computeCpfSplit(rawConfig = {}) {
+  const config = normalizeConfig(rawConfig);
+  const bandRule = CPF_TABLES[config.year][config.ageBand];
+  const owCeiling = OW_CEILING[config.year];
+
+  const eligibleOW = Math.min(config.monthlyOW, owCeiling);
+  const excessOW = Math.max(0, config.monthlyOW - owCeiling);
+  const monthly = computeWageCpf(eligibleOW, bandRule, config.frsMet, false);
+  const takeHomeMonthly = Math.max(0, config.monthlyOW - monthly.employeeCpf);
+
+  const annualGross = config.monthlyOW * 12 + config.annualBonus;
+  const annualEligibleOW = eligibleOW * 12;
+  const awCeiling = Math.max(0, ANNUAL_CEILING - annualEligibleOW);
+  const eligibleAW = Math.min(config.annualBonus, awCeiling);
+  const excessAW = Math.max(0, config.annualBonus - awCeiling);
+  const annualExemptWage = excessOW * 12 + excessAW;
+  const annualEligibleTotal = annualEligibleOW + eligibleAW;
+
+  const awCpf = computeWageCpf(eligibleAW, bandRule, config.frsMet, true);
+
+  const annualTotalCpf = monthly.totalCpf * 12 + awCpf.totalCpf;
+  const annualEmployeeCpf = monthly.employeeCpf * 12 + awCpf.employeeCpf;
+  const annualEmployerCpf = monthly.employerCpf * 12 + awCpf.employerCpf;
+  const annualOa = round2(monthly.oa * 12 + awCpf.oa);
+  const annualSaRa = round2(monthly.saRa * 12 + awCpf.saRa);
+  const annualMa = round2(monthly.ma * 12 + awCpf.ma);
+  const annualTakeHome = Math.max(0, annualGross - annualEmployeeCpf);
+
+  // Status for quick badge display
+  let status = 'within';
+  if (config.monthlyOW <= 750 && config.monthlyOW > 0) status = 'lowWage';
+  else if (excessAW > 0 && excessOW > 0) status = 'bothCapped';
+  else if (excessAW > 0) status = 'awCapped';
+  else if (excessOW > 0) status = 'owCapped';
+
+  return {
+    config,
+    bandRule,
+    owCeiling,
+    annualCeiling: ANNUAL_CEILING,
+    eligibleOW,
+    excessOW,
+    monthly,
+    takeHomeMonthly,
+    annualGross,
+    annualEligibleOW,
+    awCeiling,
+    eligibleAW,
+    excessAW,
+    annualEligibleTotal,
+    annualExemptWage,
+    awCpf,
+    annualTotalCpf,
+    annualEmployeeCpf,
+    annualEmployerCpf,
+    annualOa,
+    annualSaRa,
+    annualMa,
+    annualTakeHome,
+    status
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    ANNUAL_CEILING,
+    OW_CEILING,
+    CPF_TABLES,
+    AGE_BAND_ORDER,
+    normalizeConfig,
+    computeWageCpf,
+    computeCpfSplit
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'sg-cpf-split.language';
+const stateKey = 'sg-cpf-split.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  year: '2026',
+  ageBand: 'le35',
+  monthlyOW: 7500,
+  annualBonus: 15000,
+  frsMet: false
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function fmtSgd(amount, decimals = 0) {
+  const opts = decimals > 0
+    ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
+    : { maximumFractionDigits: 0 };
+  return 'S$' + amount.toLocaleString('en-US', opts);
+}
+
+function fmtNum(amount) {
+  return Math.round(amount).toLocaleString('en-US');
+}
+
+function fmtSplit(amount) {
+  return Number.isInteger(amount) ? fmtSgd(amount, 0) : fmtSgd(amount, 2);
+}
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderSplitBar(res) {
+  const svg = el('splitBarSvg');
+  if (!svg) return;
+  const W = 600;
+  const H = 22;
+  const total = res.monthly.totalCpf;
+  if (total <= 0) {
+    svg.replaceChildren(svgEl('rect', { x: 0, y: 0, width: W, height: H, rx: 6, fill: '#e2e0d5' }));
+    return;
+  }
+  const oaW = (res.monthly.oa / total) * W;
+  const saW = (res.monthly.saRa / total) * W;
+  const maW = Math.max(0, W - oaW - saW);
+  const nodes = [];
+  if (oaW > 0.5) nodes.push(svgEl('rect', { x: 0, y: 0, width: oaW, height: H, fill: '#2f5746' }));
+  if (saW > 0.5) nodes.push(svgEl('rect', { x: oaW, y: 0, width: saW, height: H, fill: '#b57c2e' }));
+  if (maW > 0.5) nodes.push(svgEl('rect', { x: oaW + saW, y: 0, width: maW, height: H, fill: '#3b6e75' }));
+  svg.replaceChildren(...nodes);
+}
+
+function renderCeilingBar(res) {
+  const svg = el('ceilingSvg');
+  if (!svg) return;
+  const W = 640;
+  const barY = 24;
+  const barH = 24;
+  const padX = 12;
+  const trackW = W - padX * 2;
+  const cap = res.annualCeiling;
+  const scaleMax = Math.max(cap * 1.15, res.annualGross, cap);
+  const xOf = amt => padX + (Math.min(scaleMax, Math.max(0, amt)) / scaleMax) * trackW;
+
+  const nodes = [];
+  // Track background
+  nodes.push(svgEl('rect', { x: padX, y: barY, width: trackW, height: barH, rx: 6, fill: '#ebe8dd' }));
+
+  const owW = Math.max(0, xOf(res.annualEligibleOW) - padX);
+  const awStart = padX + owW;
+  const awW = Math.max(0, xOf(res.annualEligibleOW + res.eligibleAW) - awStart);
+  const exStart = awStart + awW;
+  const exW = Math.max(0, xOf(res.annualGross) - exStart);
+
+  if (owW > 0.5) nodes.push(svgEl('rect', { x: padX, y: barY, width: owW, height: barH, fill: '#2f5746' }));
+  if (awW > 0.5) nodes.push(svgEl('rect', { x: awStart, y: barY, width: awW, height: barH, fill: '#b57c2e' }));
+  if (exW > 0.5) nodes.push(svgEl('rect', { x: exStart, y: barY, width: exW, height: barH, fill: '#c6c3b6' }));
+
+  // $102,000 cap vertical marker
+  const capX = xOf(cap);
+  nodes.push(svgEl('line', {
+    x1: capX, y1: 12, x2: capX, y2: barY + barH + 10,
+    stroke: '#252f28', 'stroke-width': 2, 'stroke-dasharray': '3 2'
+  }));
+  nodes.push(svgEl('text', {
+    x: Math.min(W - padX - 4, capX), y: 10,
+    'text-anchor': capX > W * 0.72 ? 'end' : 'middle',
+    fill: '#252f28', 'font-size': 11, 'font-weight': 700
+  }, 'S$102,000 cap'));
+
+  // Bottom scale labels
+  nodes.push(svgEl('text', { x: padX, y: 69, 'text-anchor': 'start', fill: '#5b665e', 'font-size': 11 }, 'S$0'));
+  nodes.push(svgEl('text', {
+    x: W - padX, y: 69, 'text-anchor': 'end', fill: '#5b665e', 'font-size': 11
+  }, fmtSgd(res.annualGross) + ' gross'));
+
+  svg.replaceChildren(...nodes);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'sg-cpf-split', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = computeCpfSplit(state);
+  state = res.config;
+
+  // Status pill
+  const pill = el('statusPill');
+  pill.dataset.status = res.status;
+  if (res.status === 'owCapped') {
+    pill.textContent = t.statusOwCapped.replace('${cap}', 'S$' + fmtNum(res.owCeiling));
+  } else if (res.status === 'awCapped') {
+    pill.textContent = t.statusAwCapped;
+  } else if (res.status === 'bothCapped') {
+    pill.textContent = t.statusBothCapped;
+  } else if (res.status === 'lowWage') {
+    pill.textContent = t.statusLowWage;
+  } else {
+    pill.textContent = t.statusWithin;
+  }
+
+  // Hero numbers
+  el('takeHomeValue').textContent = fmtSgd(res.takeHomeMonthly);
+  el('heroSub').textContent = t.heroSub
+    .replace('${ee}', 'S$' + fmtNum(res.monthly.employeeCpf))
+    .replace('${er}', 'S$' + fmtNum(res.monthly.employerCpf));
+  el('totalCpfValue').textContent = fmtSgd(res.monthly.totalCpf);
+  el('totalCpfMeta').textContent = t.totalCpfMeta
+    .replace('{pct}', (res.bandRule.total * 100).toFixed(1).replace(/\.0$/, ''))
+    .replace('${elig}', 'S$' + fmtNum(res.eligibleOW));
+
+  // Monthly split
+  const isRa = res.bandRule.account === 'RA';
+  el('retLabel').textContent = isRa ? t.raLabel : t.saLabel;
+  el('raNote').hidden = !(isRa && state.frsMet);
+
+  const tot = res.monthly.totalCpf;
+  const pctOf = val => tot > 0 ? ((val / tot) * 100).toFixed(1) + '%' : '0%';
+  el('splitOaVal').textContent = fmtSplit(res.monthly.oa);
+  el('splitOaPct').textContent = pctOf(res.monthly.oa);
+  el('splitSaVal').textContent = fmtSplit(res.monthly.saRa);
+  el('splitSaPct').textContent = pctOf(res.monthly.saRa);
+  el('splitMaVal').textContent = fmtSplit(res.monthly.ma);
+  el('splitMaPct').textContent = pctOf(res.monthly.ma);
+  renderSplitBar(res);
+
+  // Controls active state & age band rates
+  for (const btn of document.querySelectorAll('[data-year]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.year === state.year));
+  }
+  for (const btn of document.querySelectorAll('[data-age]')) {
+    const band = btn.dataset.age;
+    btn.setAttribute('aria-pressed', String(band === state.ageBand));
+    const rateNode = btn.querySelector('.age-rate');
+    if (rateNode) {
+      const rate = CPF_TABLES[state.year][band].total * 100;
+      rateNode.textContent = rate.toFixed(1).replace(/\.0$/, '') + '%';
+    }
+  }
+  el('frsBtn').setAttribute('aria-pressed', String(state.frsMet));
+
+  // Inputs sync
+  const owInput = el('owInput');
+  if (document.activeElement !== owInput) owInput.value = String(state.monthlyOW);
+  el('owRange').value = String(Math.min(15000, Math.max(1000, state.monthlyOW)));
+  el('owNote').textContent = res.excessOW > 0
+    ? t.owSubExempt.replace('${excess}', 'S$' + fmtNum(res.excessOW))
+    : t.owSubFull;
+
+  const awInput = el('awInput');
+  if (document.activeElement !== awInput) awInput.value = String(state.annualBonus);
+  el('awRange').value = String(Math.min(60000, Math.max(0, state.annualBonus)));
+  el('awNote').textContent = t.awSubCap.replace('${cap}', 'S$' + fmtNum(res.awCeiling));
+
+  // Annual ceiling card
+  el('bdAnnualOw').textContent = fmtSgd(res.annualEligibleOW);
+  el('bdAwCap').textContent = fmtSgd(res.awCeiling);
+  el('bdEligAw').textContent = fmtSgd(res.eligibleAW);
+  el('bdAnnualCpf').textContent = fmtSgd(res.annualTotalCpf);
+  el('annualSplitLine').textContent = t.annualSplitLine
+    .replace('${oa}', fmtSgd(res.annualOa))
+    .replace('{retLabel}', isRa ? 'RA' : 'SA')
+    .replace('${saRa}', fmtSgd(res.annualSaRa))
+    .replace('${ma}', fmtSgd(res.annualMa))
+    .replace('${net}', fmtSgd(res.annualTakeHome));
+  renderCeilingBar(res);
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+for (const btn of document.querySelectorAll('[data-year]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, year: btn.dataset.year });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-age]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, ageBand: btn.dataset.age });
+    saveState();
+    render();
+  };
+}
+
+el('frsBtn').onclick = () => {
+  state = normalizeConfig({ ...state, frsMet: !state.frsMet });
+  saveState();
+  render();
+};
+
+function updateOw(next) {
+  state = normalizeConfig({ ...state, monthlyOW: next });
+  saveState();
+  render();
+}
+
+el('owDown').onclick = () => updateOw(Math.max(0, state.monthlyOW - 500));
+el('owUp').onclick = () => updateOw(Math.min(50000, state.monthlyOW + 500));
+el('owInput').oninput = () => {
+  const v = Number(el('owInput').value);
+  if (Number.isFinite(v) && v >= 0) updateOw(v);
+};
+el('owInput').onblur = () => { el('owInput').value = String(state.monthlyOW); };
+el('owRange').oninput = () => updateOw(Number(el('owRange').value));
+
+function updateAw(next) {
+  state = normalizeConfig({ ...state, annualBonus: next });
+  saveState();
+  render();
+}
+
+el('awDown').onclick = () => updateAw(Math.max(0, state.annualBonus - 1000));
+el('awUp').onclick = () => updateAw(Math.min(300000, state.annualBonus + 1000));
+el('awInput').oninput = () => {
+  const v = Number(el('awInput').value);
+  if (Number.isFinite(v) && v >= 0) updateAw(v);
+};
+el('awInput').onblur = () => { el('awInput').value = String(state.annualBonus); };
+el('awRange').oninput = () => updateAw(Number(el('awRange').value));
+
+el('copySummary').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = computeCpfSplit(state);
+  const ageLabel = t['age_' + state.ageBand];
+  const retLabel = res.bandRule.account;
+  const text = t.summaryTemplate
+    .replace('{year}', state.year)
+    .replace('{age}', ageLabel)
+    .replace('{ow}', fmtNum(state.monthlyOW))
+    .replace('{eligOw}', fmtNum(res.eligibleOW))
+    .replace('{takeHome}', fmtNum(res.takeHomeMonthly))
+    .replace('{ee}', fmtNum(res.monthly.employeeCpf))
+    .replace('{eePct}', (res.bandRule.ee * 100).toFixed(1).replace(/\.0$/, ''))
+    .replace('{er}', fmtNum(res.monthly.employerCpf))
+    .replace('{erPct}', (res.bandRule.er * 100).toFixed(1).replace(/\.0$/, ''))
+    .replace('{tot}', fmtNum(res.monthly.totalCpf))
+    .replace('{oa}', res.monthly.oa.toFixed(2).replace(/\.00$/, ''))
+    .replace('{retLabel}', retLabel)
+    .replace('{saRa}', res.monthly.saRa.toFixed(2).replace(/\.00$/, ''))
+    .replace('{ma}', res.monthly.ma.toFixed(2).replace(/\.00$/, ''))
+    .replace('{aw}', fmtNum(state.annualBonus))
+    .replace('{eligAw}', fmtNum(res.eligibleAW))
+    .replace('{awCap}', fmtNum(res.awCeiling))
+    .replace('{annCpf}', fmtNum(res.annualTotalCpf));
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>

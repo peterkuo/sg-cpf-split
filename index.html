@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="SG CPF Split &amp; Ceiling — offline Singapore CPF contribution, OA/SA/MA/RA allocation, monthly OW ceiling ($7,400/$8,000), and $102,000 annual ceiling calculator (2025–2026).">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SG CPF Split &amp; Ceiling">
+  <meta property="og:description" content="Calculate Singapore CPF employee/employer splits, OA/SA/MA/RA allocation, monthly OW caps ($7,400/$8,000), and $102k annual bonus ceiling offline.">
+  <title>SG CPF Split &amp; Ceiling</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">SG CPF Split &amp; Ceiling</strong>
+          <span class="region-badge" data-text="regionBadge">SG Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Monthly net take-home cash</span>
+        <span id="statusPill" class="status-pill" data-status="within">Within caps</span>
+      </div>
+      <div class="hero-metric">
+        <output id="takeHomeValue" dir="ltr">S$6,000</output>
+        <span id="heroSub" class="sub-metric num"></span>
+      </div>
+      <div class="hero-foot">
+        <div>
+          <span class="muted" data-text="totalCpfLabel">Total monthly CPF</span>
+          <small id="totalCpfMeta" class="muted num"></small>
+        </div>
+        <strong id="totalCpfValue" class="num" dir="ltr">S$2,775</strong>
+      </div>
+      <div class="split-block">
+        <div class="split-head">
+          <span class="label" data-text="splitHeading">Monthly Account Split</span>
+          <small id="raNote" class="muted" hidden data-text="raRedirectNote">RA redirected to OA (FRS met)</small>
+        </div>
+        <svg id="splitBarSvg" viewBox="0 0 600 22" role="img" aria-label="CPF account allocation split bar"></svg>
+        <div class="split-grid">
+          <div class="split-cell">
+            <span class="split-tag"><i class="dot dot-oa"></i><span data-text="oaLabel">Ordinary (OA)</span></span>
+            <strong id="splitOaVal" class="num" dir="ltr">S$0</strong>
+            <small id="splitOaPct" class="muted num" dir="ltr">0%</small>
+          </div>
+          <div class="split-cell">
+            <span class="split-tag"><i class="dot dot-sa"></i><span id="retLabel" data-text="saLabel">Special (SA)</span></span>
+            <strong id="splitSaVal" class="num" dir="ltr">S$0</strong>
+            <small id="splitSaPct" class="muted num" dir="ltr">0%</small>
+          </div>
+          <div class="split-cell">
+            <span class="split-tag"><i class="dot dot-ma"></i><span data-text="maLabel">MediSave (MA)</span></span>
+            <strong id="splitMaVal" class="num" dir="ltr">S$0</strong>
+            <small id="splitMaPct" class="muted num" dir="ltr">0%</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="yearLabel">Policy year &amp; OW ceiling</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-year="2026" data-text="year2026">2026 · $8,000/mo cap</button>
+          <button type="button" class="mode-btn" data-year="2025" data-text="year2025">2025 · $7,400/mo cap</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="ageLabel">Age band (Citizen / 3rd-yr+ PR)</span>
+        <div class="age-grid" role="group">
+          <button type="button" class="seg-btn" data-age="le35"><strong data-text="age_le35">≤35</strong><small class="age-rate">37%</small></button>
+          <button type="button" class="seg-btn" data-age="36to45"><strong data-text="age_36to45">36–45</strong><small class="age-rate">37%</small></button>
+          <button type="button" class="seg-btn" data-age="46to50"><strong data-text="age_46to50">46–50</strong><small class="age-rate">37%</small></button>
+          <button type="button" class="seg-btn" data-age="51to55"><strong data-text="age_51to55">51–55</strong><small class="age-rate">37%</small></button>
+          <button type="button" class="seg-btn" data-age="56to60"><strong data-text="age_56to60">56–60</strong><small class="age-rate">34%</small></button>
+          <button type="button" class="seg-btn" data-age="61to65"><strong data-text="age_61to65">61–65</strong><small class="age-rate">25%</small></button>
+          <button type="button" class="seg-btn" data-age="66to70"><strong data-text="age_66to70">66–70</strong><small class="age-rate">16.5%</small></button>
+          <button type="button" class="seg-btn" data-age="gt70"><strong data-text="age_gt70">&gt;70</strong><small class="age-rate">12.5%</small></button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="owInput" class="label" data-text="owLabel">Monthly Ordinary Wage (S$)</label>
+          <div class="stepper">
+            <button id="owDown" type="button" aria-label="-500">−500</button>
+            <input id="owInput" type="number" inputmode="numeric" min="0" max="50000" step="100" value="7500">
+            <button id="owUp" type="button" aria-label="+500">+500</button>
+          </div>
+          <input id="owRange" type="range" min="1000" max="15000" step="100" value="7500" aria-label="Monthly Ordinary Wage slider">
+          <small id="owNote" class="muted num"></small>
+        </div>
+
+        <div class="field">
+          <label for="awInput" class="label" data-text="awLabel">Annual Bonus / AW (S$)</label>
+          <div class="stepper">
+            <button id="awDown" type="button" aria-label="-1000">−1k</button>
+            <input id="awInput" type="number" inputmode="numeric" min="0" max="300000" step="500" value="15000">
+            <button id="awUp" type="button" aria-label="+1000">+1k</button>
+          </div>
+          <input id="awRange" type="range" min="0" max="60000" step="500" value="15000" aria-label="Annual Bonus slider">
+          <small id="awNote" class="muted num"></small>
+        </div>
+      </div>
+    </section>
+
+    <section class="card annual-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="annualTitle">Annual $102k Ceiling &amp; Bonus Cap</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-ow"></i><span data-text="legOw">Capped OW</span></span>
+          <span class="leg-item"><i class="swatch swatch-aw"></i><span data-text="legAw">Eligible AW</span></span>
+          <span class="leg-item"><i class="swatch swatch-ex"></i><span data-text="legExempt">Exempt</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="ceilingSvg" viewBox="0 0 640 76" role="img" aria-label="Annual 102k CPF ceiling bar"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdAnnualOw">12m Capped OW</span>
+          <strong id="bdAnnualOw" class="num" dir="ltr">S$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdAwCap">AW Ceiling Left</span>
+          <strong id="bdAwCap" class="num" dir="ltr">S$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdEligAw">Bonus w/ CPF</span>
+          <strong id="bdEligAw" class="num" dir="ltr">S$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdAnnualCpf">Annual Total CPF</span>
+          <strong id="bdAnnualCpf" class="num accent-text" dir="ltr">S$0</strong>
+        </div>
+      </div>
+
+      <p id="annualSplitLine" class="muted num"></p>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" class="btn-share" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="frsHeading">Senior RA / FRS Option (Age &gt;55)</h3>
+      <button id="frsBtn" type="button" class="rule-btn" aria-pressed="false" data-text="frsToggle">FRS already met in RA (route RA slice to OA)</button>
+      <p data-text="frsNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Official Constants</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="sg-cpf-split.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sg-cpf-split&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
