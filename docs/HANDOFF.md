@@ -44,6 +44,10 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs sg-cpf-split
   - 月薪 OW 封頂：2025 年 `S$7,400`／月、2026 年 `S$8,000`／月；年薪總封頂：`S$102,000`／年（`AW Ceiling = $102,000 − 12m Eligible OW`）。
   - 8 段年齡費率與帳戶分配比例（`≤35` 至 `>70`），含 2025 年 1 月起 55 歲以上 SA 關閉轉入 RA（並於「？」提供 FRS 已滿轉入 OA 切換選項）與 2026 年 56–65 歲費率上調（34% / 25%）。
 
+## Wave 2 修繕紀錄（`v002`）
+- 統一 `locales.js`（`en`/`zh-CN`）與 `app.js` 佔位符為 `{token}`，修復 `totalCpfMeta`（`{elig}`）、`owSubExempt`（`{excess}`）、`awSubCap`（`{cap}`）、`statusOwCapped`、`heroSub`、`annualSplitLine` 佔位符錯位裸露（R149）。
+- 補全域 `[hidden] { display: none !important; }`（R105）、`#toast` 補預設 `display: none` 與 `:popover-open` 顯示防護（R154）、單欄 Grid 補 `grid-template-columns: minmax(0, 1fr)`（R157）。
+
 ## 已知限制與下一步
 - 假設為新加坡公民或第 3 年起 PR（`>$750/mo` 全額費率，並含 `≤$750` 雇員漸進扣繳近似）；第 1、2 年 PR 過渡費率未納入。
 - 由 GH 發布員單線完成建倉、推送與投遞 `directory-queue`；日後轉正（移除 `Beta`）前補齊 5 角色黑盒假人驗貨（Persona QA）與全 18 語系 UI 評估。

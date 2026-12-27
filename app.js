@@ -205,7 +205,7 @@ function render() {
   const pill = el('statusPill');
   pill.dataset.status = res.status;
   if (res.status === 'owCapped') {
-    pill.textContent = t.statusOwCapped.replace('${cap}', 'S$' + fmtNum(res.owCeiling));
+    pill.textContent = t.statusOwCapped.replace('{cap}', 'S$' + fmtNum(res.owCeiling));
   } else if (res.status === 'awCapped') {
     pill.textContent = t.statusAwCapped;
   } else if (res.status === 'bothCapped') {
@@ -219,12 +219,12 @@ function render() {
   // Hero numbers
   el('takeHomeValue').textContent = fmtSgd(res.takeHomeMonthly);
   el('heroSub').textContent = t.heroSub
-    .replace('${ee}', 'S$' + fmtNum(res.monthly.employeeCpf))
-    .replace('${er}', 'S$' + fmtNum(res.monthly.employerCpf));
+    .replace('{ee}', 'S$' + fmtNum(res.monthly.employeeCpf))
+    .replace('{er}', 'S$' + fmtNum(res.monthly.employerCpf));
   el('totalCpfValue').textContent = fmtSgd(res.monthly.totalCpf);
   el('totalCpfMeta').textContent = t.totalCpfMeta
     .replace('{pct}', (res.bandRule.total * 100).toFixed(1).replace(/\.0$/, ''))
-    .replace('${elig}', 'S$' + fmtNum(res.eligibleOW));
+    .replace('{elig}', 'S$' + fmtNum(res.eligibleOW));
 
   // Monthly split
   const isRa = res.bandRule.account === 'RA';
@@ -261,13 +261,13 @@ function render() {
   if (document.activeElement !== owInput) owInput.value = String(state.monthlyOW);
   el('owRange').value = String(Math.min(15000, Math.max(1000, state.monthlyOW)));
   el('owNote').textContent = res.excessOW > 0
-    ? t.owSubExempt.replace('${excess}', 'S$' + fmtNum(res.excessOW))
+    ? t.owSubExempt.replace('{excess}', 'S$' + fmtNum(res.excessOW))
     : t.owSubFull;
 
   const awInput = el('awInput');
   if (document.activeElement !== awInput) awInput.value = String(state.annualBonus);
   el('awRange').value = String(Math.min(60000, Math.max(0, state.annualBonus)));
-  el('awNote').textContent = t.awSubCap.replace('${cap}', 'S$' + fmtNum(res.awCeiling));
+  el('awNote').textContent = t.awSubCap.replace('{cap}', 'S$' + fmtNum(res.awCeiling));
 
   // Annual ceiling card
   el('bdAnnualOw').textContent = fmtSgd(res.annualEligibleOW);
@@ -275,11 +275,11 @@ function render() {
   el('bdEligAw').textContent = fmtSgd(res.eligibleAW);
   el('bdAnnualCpf').textContent = fmtSgd(res.annualTotalCpf);
   el('annualSplitLine').textContent = t.annualSplitLine
-    .replace('${oa}', fmtSgd(res.annualOa))
+    .replace('{oa}', fmtSgd(res.annualOa))
     .replace('{retLabel}', isRa ? 'RA' : 'SA')
-    .replace('${saRa}', fmtSgd(res.annualSaRa))
-    .replace('${ma}', fmtSgd(res.annualMa))
-    .replace('${net}', fmtSgd(res.annualTakeHome));
+    .replace('{saRa}', fmtSgd(res.annualSaRa))
+    .replace('{ma}', fmtSgd(res.annualMa))
+    .replace('{net}', fmtSgd(res.annualTakeHome));
   renderCeilingBar(res);
 }
 
