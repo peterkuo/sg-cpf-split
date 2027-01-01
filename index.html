@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-region="SG" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -39,10 +41,11 @@
         </span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
+
+    <p id="reviewBanner" class="review-banner" role="note" hidden data-text="reviewDueNotice"></p>
 
     <section class="card hero-card" aria-live="polite">
       <div class="hero-head">
@@ -114,7 +117,7 @@
           <label for="owInput" class="label" data-text="owLabel">Monthly Ordinary Wage (S$)</label>
           <div class="stepper">
             <button id="owDown" type="button" aria-label="-500">−500</button>
-            <input id="owInput" type="number" inputmode="numeric" min="0" max="50000" step="100" value="7500">
+            <input id="owInput" type="number" inputmode="numeric" min="0" max="50000" step="100" value="7500" aria-describedby="owNote">
             <button id="owUp" type="button" aria-label="+500">+500</button>
           </div>
           <input id="owRange" type="range" min="1000" max="15000" step="100" value="7500" aria-label="Monthly Ordinary Wage slider">
@@ -125,7 +128,7 @@
           <label for="awInput" class="label" data-text="awLabel">Annual Bonus / AW (S$)</label>
           <div class="stepper">
             <button id="awDown" type="button" aria-label="-1000">−1k</button>
-            <input id="awInput" type="number" inputmode="numeric" min="0" max="300000" step="500" value="15000">
+            <input id="awInput" type="number" inputmode="numeric" min="0" max="300000" step="500" value="15000" aria-describedby="awNote">
             <button id="awUp" type="button" aria-label="+1000">+1k</button>
           </div>
           <input id="awRange" type="range" min="0" max="60000" step="500" value="15000" aria-label="Annual Bonus slider">
@@ -185,6 +188,7 @@
       <h2 id="guide" data-text="help">Help &amp; Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
 
     <button id="share" type="button" class="btn-share" data-text="share">Share</button>
 

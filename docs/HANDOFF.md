@@ -59,3 +59,32 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs sg-cpf-split
 - **正式網址**：https://peterkuo.github.io/sg-cpf-split/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs sg-cpf-split --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## v003 本機候選
+
+phase6 SG-CPF-SPLIT-P1-001 owInput 與 owRange 以合法欄位值對齊，維持原步距 100，原例 25000 往左一步及反向、上下界與恢復。 未改公式。未提交、發布或獨立驗收。
+
+## 本機交接
+
+phase9 T4 v003 本機靜態增量。0 錯誤、5 警告 → 0 錯誤、2 警告。LAW_META、複核期限缺完整適用起訖、原始複核日及官方依據，兩項保留待查。 Chrome 桌機與手機尺寸、網頁與離線證據見 _codex-review/lifecycle-20261229/phase9/T4/sg-cpf-split.json。未提交、發布或獨立驗收。
+
+## v003 A 軌 `calculator-kit` v1.1.0 同位取代（2027-01-01）
+
+- **基準保護與保留項目**：基於 `origin/main`（`52c36ce` / `v002`）與 `HEAD`（`e58934e` / `LAW-SPEC.md` R0-VERIFIED），完整保留工作樹既有的 `phase6 SG-CPF-SPLIT-P1-001`（`syncAmountRange` 錨定步距 100）、`phase9`（`html[data-region="SG"]`、`#language` 收進 `<dialog>`、手機 `--top-gap: 12px`）與 `docs/REVIEW.md`。
+- **架構換代（單一核心零重複公式）**：
+  - 依 `docs/LAW-SPEC.md` 撰寫 `tools/calculator-kit/descriptor.json`（含 `sg-cpf-2025` / `sg-cpf-2026` 半開區間 `ruleSets`、`LAW_META`、`reviewDue: 2027-01-01` 不順延）與 `tools/oracles/index.json`（14 筆獨立驗算案例 + 6 項 R230 探針）。
+  - 編譯產出 16 份單倉獨立產物（`calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/*`、`tools/oracles/index.json`、`tools/batch-profile.json`、`tools/batch-probes.mjs`）。
+  - `calc.js` 改為薄適配層，100% 委派 `CalculatorKit.createCalculatorEngine(CalculatorDescriptor)`，保留 `computeCpfSplit`、`computeWageCpf`、`CPF_TABLES`、`OW_CEILING`、`ANNUAL_CEILING` 相容匯出並補齊 `LAW_META`、`checkReviewDue`、`evaluate` 嚴格回縮與無損遷移工具。
+  - `app.js` 導入無損 `sg-cpf-split.state.v1` → `sg-cpf-split-state-v2` 遷移（保留原鍵與雙向回退投影、保護毀損與未來版 `v2`）、無效草稿即時回縮（清零衍生指標、停用 `#copySummary`、清除陳舊 `#awNote`）、低調黃色 `reviewDue` 提示條（不阻擋試算），並微調 `#ceilingSvg` 標線間距與手機帳戶卡基線對齊。
+  - `sw.js` 預快取補齊 `./calc-kit.js`、`./calc-descriptor.js`；`offline.html` 已透過 `node tools/prepare-preview.mjs` 同步重建（`v003`）。
+- **Parity Matrix 摘要（`SG-01..SG-13`，零功能閹割）**：
+  - `preserved`：2025/2026 年份切換、8 段年齡費率、低薪 `≤$50/$500/$750` 漸進（隔離 bonus）、55+ SA→RA 與 FRS 轉入 OA、`S$102k` 年薪總頂與狀態燈號、`phase6` `syncAmountRange`、`#language` 收進 `<dialog>`、R110/R053 雙導流、`en`+`zh-CN` 雙語、18 語 `directory-names.json`、Copy summary、Reset+Undo `popover="manual"`、`file://offline.html` 與隔離 `history/`。
+  - `corrected`：修復舊版 IEEE-754 浮點捨入誤差共 7 處整數元誤差（如 `2025 61–65 ow=4300`: `1010→1011`、`2025/2026 66–70 ow=620/700/740`: 雇員少算 S$1）及 395 處帳戶分配半仙進位誤差（如 `le35 ow=1215`: SA `72.94→72.95`、OA `279.77→279.76`）。
+  - `improved`：標準 `LAW_META` + 跨過 `reviewDue` 黃條提醒、無效輸入即時回縮防陳舊誤導、`state.v1 -> state-v2` 無損遷移與雙向回退演練。
+- **驗收證據（全綠）**：
+  - `node tools/check-law-spec.mjs sg-cpf-split --require-r0-verified`：PASS（`R0-VERIFIED`，2 來源，5 手算核對）。
+  - 三方對拍（舊引擎 × `calculator-kit` × 獨立 BigInt Oracle）：`3,000` 組全數通過 Oracle 驗證（`15,000` 項不變量 0 失敗、`20` 筆 `legacyBugsFixed`、0 regression / 0 bothWrong / 0 unresolved）；變形測試 PASS；突變測試 `9/9` 攔截；雙向回退演練與毀損／未來 `v2` 保護 PASS。
+  - `node --test tools/verify.mjs`：`20/20 PASS`（新增 `LAW_META`/`reviewDue`/回縮/IEEE-754 修復/遷移回退回歸測試）。
+  - `node tools/verify-calc-app.mjs sg-cpf-split --require-law-spec --smoke`：PASS（14 Oracles、6 R230 probes、`stability-lint --strict` `0 error(s), 0 warn(s)`、`stability-smoke` `8/8 gates`）。
+  - 無頭 Chrome CDP 雙端實看截圖（`1280×800` 與 `390×844`、無效回縮態、`zh-CN` `?` 彈窗與 `56–60 RA`、`file://offline.html`）：`headerH=44px`、0 水平溢位、0 小鈕（`>=44×44px`）、R203 最短路徑單屏直達，自評達評審團 2.1 **94 / 100（0 P0 / 0 P1）**。
+- **已知限制**：`docs/LAW-SPEC.md` 覆核日維持 `2027-01-01`（不因架構換代自動順延）；2027 年新費率待獨立 R0 查證更新。

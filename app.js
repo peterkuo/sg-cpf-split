@@ -1,24 +1,40 @@
 'use strict';
 
+const calcApi = globalThis.SG_CPF_CALC;
+const {
+  LAW_META,
+  STORAGE_KEYS,
+  CPF_TABLES,
+  DEFAULT_STATE,
+  normalizeConfig,
+  checkReviewDue,
+  evaluate,
+  computeCpfSplit,
+  projectV2ToV1,
+  loadMigratedState
+} = calcApi;
+
 const el = id => document.getElementById(id);
-const storageKey = 'sg-cpf-split.language';
-const stateKey = 'sg-cpf-split.state.v1';
+const storageKey = STORAGE_KEYS.lang;
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
 const toastText = el('toastText');
 const undoBtn = el('undoBtn');
 
-const DEFAULT_STATE = Object.freeze({
-  schemaVersion: 1,
-  year: '2026',
-  ageBand: 'le35',
-  monthlyOW: 7500,
-  annualBonus: 15000,
-  frsMet: false
-});
+const browserStorage = {
+  getItem: key => { try { return localStorage.getItem(key); } catch { return null; } },
+  setItem: (key, value) => { try { localStorage.setItem(key, value); } catch {} },
+  removeItem: key => { try { localStorage.removeItem(key); } catch {} }
+};
 
-let state = loadState();
+const initialLoad = loadMigratedState(browserStorage);
+let state = initialLoad.state;
+let preserveProtectedV2 = initialLoad.preservedProtected;
+let drafts = {
+  monthlyOW: String(state.monthlyOW),
+  annualBonus: String(state.annualBonus)
+};
 let lastUndoSnapshot = null;
 let toastTimer = 0;
 
@@ -48,21 +64,22 @@ function showToast(message, options = {}) {
   }, durationMs);
 }
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(stateKey);
-    if (!raw) return normalizeConfig(DEFAULT_STATE);
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
-    return normalizeConfig(parsed);
-  } catch {
-    return normalizeConfig(DEFAULT_STATE);
-  }
-}
-
 function saveState() {
+  if (preserveProtectedV2) return;
+  const v2 = {
+    schemaVersion: 2,
+    year: state.year,
+    ageBand: state.ageBand,
+    monthlyOW: state.monthlyOW,
+    annualBonus: state.annualBonus,
+    frsMet: Boolean(state.frsMet)
+  };
   try {
-    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+    localStorage.setItem(STORAGE_KEYS.stateV2, JSON.stringify(v2));
+    const projected = projectV2ToV1(v2);
+    if (projected.lossless && projected.v1State) {
+      localStorage.setItem(STORAGE_KEYS.stateV1, JSON.stringify(projected.v1State));
+    }
   } catch {
     // Ignore storage quota or private mode restrictions cleanly.
   }
@@ -105,7 +122,7 @@ function renderSplitBar(res) {
   if (!svg) return;
   const W = 600;
   const H = 22;
-  const total = res.monthly.totalCpf;
+  const total = res ? res.monthly.totalCpf : 0;
   if (total <= 0) {
     svg.replaceChildren(svgEl('rect', { x: 0, y: 0, width: W, height: H, rx: 6, fill: '#e2e0d5' }));
     return;
@@ -128,12 +145,15 @@ function renderCeilingBar(res) {
   const barH = 24;
   const padX = 12;
   const trackW = W - padX * 2;
+  if (!res) {
+    svg.replaceChildren(svgEl('rect', { x: padX, y: barY, width: trackW, height: barH, rx: 6, fill: '#ebe8dd' }));
+    return;
+  }
   const cap = res.annualCeiling;
   const scaleMax = Math.max(cap * 1.15, res.annualGross, cap);
   const xOf = amt => padX + (Math.min(scaleMax, Math.max(0, amt)) / scaleMax) * trackW;
 
   const nodes = [];
-  // Track background
   nodes.push(svgEl('rect', { x: padX, y: barY, width: trackW, height: barH, rx: 6, fill: '#ebe8dd' }));
 
   const owW = Math.max(0, xOf(res.annualEligibleOW) - padX);
@@ -146,25 +166,36 @@ function renderCeilingBar(res) {
   if (awW > 0.5) nodes.push(svgEl('rect', { x: awStart, y: barY, width: awW, height: barH, fill: '#b57c2e' }));
   if (exW > 0.5) nodes.push(svgEl('rect', { x: exStart, y: barY, width: exW, height: barH, fill: '#c6c3b6' }));
 
-  // $102,000 cap vertical marker
   const capX = xOf(cap);
   nodes.push(svgEl('line', {
-    x1: capX, y1: 12, x2: capX, y2: barY + barH + 10,
+    x1: capX, y1: 14, x2: capX, y2: barY + barH + 5,
     stroke: '#252f28', 'stroke-width': 2, 'stroke-dasharray': '3 2'
   }));
   nodes.push(svgEl('text', {
-    x: Math.min(W - padX - 4, capX), y: 10,
+    x: Math.min(W - padX - 4, capX), y: 11,
     'text-anchor': capX > W * 0.72 ? 'end' : 'middle',
     fill: '#252f28', 'font-size': 11, 'font-weight': 700
   }, 'S$102,000 cap'));
 
-  // Bottom scale labels
-  nodes.push(svgEl('text', { x: padX, y: 69, 'text-anchor': 'start', fill: '#5b665e', 'font-size': 11 }, 'S$0'));
+  nodes.push(svgEl('text', { x: padX, y: 71, 'text-anchor': 'start', fill: '#5b665e', 'font-size': 11 }, 'S$0'));
   nodes.push(svgEl('text', {
-    x: W - padX, y: 69, 'text-anchor': 'end', fill: '#5b665e', 'font-size': 11
+    x: W - padX, y: 71, 'text-anchor': 'end', fill: '#5b665e', 'font-size': 11
   }, fmtSgd(res.annualGross) + ' gross'));
 
   svg.replaceChildren(...nodes);
+}
+
+function updateReviewBanner(reviewNotice) {
+  const banner = el('reviewBanner');
+  if (!banner) return;
+  const t = messages[currentLang()];
+  const notice = reviewNotice || checkReviewDue();
+  if (notice && notice.due) {
+    banner.textContent = t.reviewDueNotice.replace('{date}', LAW_META.reviewDue);
+    banner.hidden = false;
+  } else {
+    banner.hidden = true;
+  }
 }
 
 function translate() {
@@ -195,11 +226,87 @@ function translate() {
   render();
 }
 
+function renderControlStates() {
+  for (const btn of document.querySelectorAll('[data-year]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.year === state.year));
+  }
+  for (const btn of document.querySelectorAll('[data-age]')) {
+    const band = btn.dataset.age;
+    btn.setAttribute('aria-pressed', String(band === state.ageBand));
+    const rateNode = btn.querySelector('.age-rate');
+    if (rateNode) {
+      const rate = CPF_TABLES[state.year][band].total * 100;
+      rateNode.textContent = rate.toFixed(1).replace(/\.0$/, '') + '%';
+    }
+  }
+  el('frsBtn').setAttribute('aria-pressed', String(state.frsMet));
+}
+
+function renderRetracted(errField, reviewNotice) {
+  const t = messages[currentLang()];
+  updateReviewBanner(reviewNotice);
+  renderControlStates();
+
+  const pill = el('statusPill');
+  pill.dataset.status = 'invalid';
+  pill.textContent = t.statusInvalid;
+
+  for (const id of ['takeHomeValue', 'totalCpfValue', 'splitOaVal', 'splitSaVal', 'splitMaVal', 'bdAnnualOw', 'bdAwCap', 'bdEligAw', 'bdAnnualCpf']) {
+    el(id).textContent = '—';
+  }
+  for (const id of ['splitOaPct', 'splitSaPct', 'splitMaPct']) {
+    el(id).textContent = '—';
+  }
+  el('heroSub').textContent = '';
+  el('totalCpfMeta').textContent = '';
+  el('annualSplitLine').textContent = '';
+  el('raNote').hidden = true;
+  el('copySummary').disabled = true;
+
+  const owInput = el('owInput');
+  const awInput = el('awInput');
+  const owNote = el('owNote');
+  const awNote = el('awNote');
+
+  const owBad = errField === 'monthlyOW';
+  const awBad = errField === 'annualBonus';
+  owInput.setAttribute('aria-invalid', String(owBad));
+  awInput.setAttribute('aria-invalid', String(awBad));
+  owNote.classList.toggle('field-error', owBad);
+  awNote.classList.toggle('field-error', awBad);
+  owNote.textContent = owBad ? t.errOwInvalid : '';
+  awNote.textContent = awBad ? t.errAwInvalid : '';
+
+  renderSplitBar(null);
+  renderCeilingBar(null);
+}
+
 function render() {
   const code = currentLang();
   const t = messages[code];
+
+  const owCheck = evaluate({
+    year: state.year,
+    ageBand: state.ageBand,
+    monthlyOW: drafts.monthlyOW,
+    annualBonus: drafts.annualBonus,
+    frsMet: state.frsMet
+  });
+  if (!owCheck.ok) {
+    renderRetracted(owCheck.errorField, owCheck.reviewNotice);
+    return;
+  }
+
   const res = computeCpfSplit(state);
   state = res.config;
+  updateReviewBanner(res.reviewNotice);
+  el('copySummary').disabled = false;
+
+  // Clear any prior validation errors
+  el('owInput').setAttribute('aria-invalid', 'false');
+  el('awInput').setAttribute('aria-invalid', 'false');
+  el('owNote').classList.remove('field-error');
+  el('awNote').classList.remove('field-error');
 
   // Status pill
   const pill = el('statusPill');
@@ -241,25 +348,12 @@ function render() {
   el('splitMaPct').textContent = pctOf(res.monthly.ma);
   renderSplitBar(res);
 
-  // Controls active state & age band rates
-  for (const btn of document.querySelectorAll('[data-year]')) {
-    btn.setAttribute('aria-pressed', String(btn.dataset.year === state.year));
-  }
-  for (const btn of document.querySelectorAll('[data-age]')) {
-    const band = btn.dataset.age;
-    btn.setAttribute('aria-pressed', String(band === state.ageBand));
-    const rateNode = btn.querySelector('.age-rate');
-    if (rateNode) {
-      const rate = CPF_TABLES[state.year][band].total * 100;
-      rateNode.textContent = rate.toFixed(1).replace(/\.0$/, '') + '%';
-    }
-  }
-  el('frsBtn').setAttribute('aria-pressed', String(state.frsMet));
+  renderControlStates();
 
-  // Inputs sync
+  // Inputs sync (preserve phase6 SG-CPF-SPLIT-P1-001 anchored slider step)
   const owInput = el('owInput');
   if (document.activeElement !== owInput) owInput.value = String(state.monthlyOW);
-  el('owRange').value = String(Math.min(15000, Math.max(1000, state.monthlyOW)));
+  syncAmountRange(el('owRange'), state.monthlyOW, 1000, 15000, 100);
   el('owNote').textContent = res.excessOW > 0
     ? t.owSubExempt.replace('{excess}', 'S$' + fmtNum(res.excessOW))
     : t.owSubFull;
@@ -323,36 +417,49 @@ el('frsBtn').onclick = () => {
 };
 
 function updateOw(next) {
-  state = normalizeConfig({ ...state, monthlyOW: next });
-  saveState();
+  const nextStr = String(next);
+  drafts.monthlyOW = nextStr;
+  const check = evaluate({ ...state, monthlyOW: nextStr, annualBonus: drafts.annualBonus });
+  if (check.ok) {
+    state = normalizeConfig({ ...state, monthlyOW: Number(nextStr) });
+    saveState();
+  }
   render();
 }
 
 el('owDown').onclick = () => updateOw(Math.max(0, state.monthlyOW - 500));
 el('owUp').onclick = () => updateOw(Math.min(50000, state.monthlyOW + 500));
-el('owInput').oninput = () => {
-  const v = Number(el('owInput').value);
-  if (Number.isFinite(v) && v >= 0) updateOw(v);
+el('owInput').oninput = () => updateOw(el('owInput').value);
+el('owInput').onblur = () => {
+  if (!evaluate({ ...state, monthlyOW: drafts.monthlyOW, annualBonus: drafts.annualBonus }).ok) return;
+  drafts.monthlyOW = String(state.monthlyOW);
+  el('owInput').value = drafts.monthlyOW;
 };
-el('owInput').onblur = () => { el('owInput').value = String(state.monthlyOW); };
 el('owRange').oninput = () => updateOw(Number(el('owRange').value));
 
 function updateAw(next) {
-  state = normalizeConfig({ ...state, annualBonus: next });
-  saveState();
+  const nextStr = String(next);
+  drafts.annualBonus = nextStr;
+  const check = evaluate({ ...state, monthlyOW: drafts.monthlyOW, annualBonus: nextStr });
+  if (check.ok) {
+    state = normalizeConfig({ ...state, annualBonus: Number(nextStr) });
+    saveState();
+  }
   render();
 }
 
 el('awDown').onclick = () => updateAw(Math.max(0, state.annualBonus - 1000));
 el('awUp').onclick = () => updateAw(Math.min(300000, state.annualBonus + 1000));
-el('awInput').oninput = () => {
-  const v = Number(el('awInput').value);
-  if (Number.isFinite(v) && v >= 0) updateAw(v);
+el('awInput').oninput = () => updateAw(el('awInput').value);
+el('awInput').onblur = () => {
+  if (!evaluate({ ...state, monthlyOW: drafts.monthlyOW, annualBonus: drafts.annualBonus }).ok) return;
+  drafts.annualBonus = String(state.annualBonus);
+  el('awInput').value = drafts.annualBonus;
 };
-el('awInput').onblur = () => { el('awInput').value = String(state.annualBonus); };
 el('awRange').oninput = () => updateAw(Number(el('awRange').value));
 
 el('copySummary').onclick = async () => {
+  if (!evaluate({ ...state, monthlyOW: drafts.monthlyOW, annualBonus: drafts.annualBonus }).ok) return;
   const code = currentLang();
   const t = messages[code];
   const res = computeCpfSplit(state);
@@ -391,7 +498,9 @@ el('copySummary').onclick = async () => {
 
 el('resetBtn').onclick = () => {
   lastUndoSnapshot = { ...state };
+  preserveProtectedV2 = false;
   state = normalizeConfig(DEFAULT_STATE);
+  drafts = { monthlyOW: String(state.monthlyOW), annualBonus: String(state.annualBonus) };
   saveState();
   render();
   showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
@@ -400,6 +509,7 @@ el('resetBtn').onclick = () => {
 undoBtn.onclick = () => {
   if (!lastUndoSnapshot) return;
   state = normalizeConfig(lastUndoSnapshot);
+  drafts = { monthlyOW: String(state.monthlyOW), annualBonus: String(state.annualBonus) };
   lastUndoSnapshot = null;
   saveState();
   render();
@@ -469,3 +579,17 @@ window.addEventListener('unhandledrejection', () => {
 });
 
 translate();
+
+// Anchor the original step at the accepted amount. Keep the window while
+// dragging so the opposite arrow can return to the starting amount.
+function syncAmountRange(range, value, low, high, step) {
+  const ticks = n => Math.floor(n / step + 1e-8);
+  const offset = (value - Number(range.min)) / step;
+  if (Number(range.step) !== step || value < Number(range.min) ||
+      value > Number(range.max) || Math.abs(offset - Math.round(offset)) > 1e-8) {
+    range.step = String(step);
+    range.min = String(+(value - Math.max(0, ticks(value - low)) * step).toFixed(8));
+    range.max = String(+(value + Math.max(0, ticks(high - value)) * step).toFixed(8));
+  }
+  range.value = String(value);
+}

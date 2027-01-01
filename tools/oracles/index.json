@@ -1,0 +1,636 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "sg-cpf-split",
+  "cases": [
+    {
+      "id": "SG-CPF-2026-LAW-CASE1",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sg-cpf-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "CPF-2026-S1",
+        "docs/LAW-SPEC.md#case-1"
+      ],
+      "input": {
+        "year": "2026",
+        "ageBand": "le35",
+        "monthlyOW": "6000",
+        "annualBonus": "0",
+        "frsMet": false
+      },
+      "expected": {
+        "eligibleOW": "6000",
+        "monthlyEmployeeCpf": "1200",
+        "monthlyEmployerCpf": "1020",
+        "monthlyTotalCpf": "2220",
+        "takeHomeMonthly": "4800",
+        "monthlyOaCents": "138018",
+        "monthlySaRaCents": "35986",
+        "monthlyMaCents": "47996",
+        "status": "within"
+      },
+      "derivation": [
+        "Age <=35 (2026): 20% ee, 17% er, 37% total on S$6,000 (< S$8,000 OW cap)",
+        "Total = 2,220, ee = 1,200, er = 1,020, take-home = 4,800",
+        "MA = round(2220 * 0.2162, 2) = 479.96, SA = round(2220 * 0.1621, 2) = 359.86, OA = 2220 - 479.96 - 359.86 = 1380.18"
+      ]
+    },
+    {
+      "id": "SG-CPF-2026-LAW-CASE2",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "sg-cpf-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "CPF-2026-S2",
+        "docs/LAW-SPEC.md#case-2"
+      ],
+      "input": {
+        "year": "2026",
+        "ageBand": "le35",
+        "monthlyOW": "9000",
+        "annualBonus": "0",
+        "frsMet": false
+      },
+      "expected": {
+        "owCeiling": "8000",
+        "eligibleOW": "8000",
+        "excessOW": "1000",
+        "monthlyEmployeeCpf": "1600",
+        "monthlyEmployerCpf": "1360",
+        "monthlyTotalCpf": "2960",
+        "takeHomeMonthly": "7400",
+        "awCeiling": "6000",
+        "status": "owCapped"
+      },
+      "derivation": [
+        "OW S$9,000 capped at 2026 S$8,000 ceiling (excess S$1,000 exempt)",
+        "Total = 8000 * 0.37 = 2,960, ee = 1,600, er = 1,360, take-home = 9,000 - 1,600 = 7,400",
+        "AW ceiling remaining = 102,000 - 12 * 8,000 = 6,000"
+      ]
+    },
+    {
+      "id": "SG-CPF-2026-LAW-CASE3",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sg-cpf-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "CPF-2026-S1",
+        "docs/LAW-SPEC.md#case-3"
+      ],
+      "input": {
+        "year": "2026",
+        "ageBand": "56to60",
+        "monthlyOW": "5000",
+        "annualBonus": "0",
+        "frsMet": false
+      },
+      "expected": {
+        "monthlyEmployeeCpf": "900",
+        "monthlyEmployerCpf": "800",
+        "monthlyTotalCpf": "1700",
+        "takeHomeMonthly": "4100",
+        "monthlyMaCents": "52496",
+        "monthlySaRaCents": "57494",
+        "monthlyOaCents": "60010",
+        "isRa": true
+      },
+      "derivation": [
+        "Age 56-60 (2026): +1.5% hike to 18% ee, 16% er, 34% total",
+        "Total = 1,700, ee = 900, er = 800, SA closed -> RA",
+        "MA = 1700 * 0.3088 = 524.96, RA = 1700 * 0.3382 = 574.94, OA = 600.10"
+      ]
+    },
+    {
+      "id": "SG-CPF-2026-LAW-CASE4",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sg-cpf-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "CPF-2026-S1",
+        "docs/LAW-SPEC.md#case-4"
+      ],
+      "input": {
+        "year": "2026",
+        "ageBand": "61to65",
+        "monthlyOW": "5000",
+        "annualBonus": "0",
+        "frsMet": false
+      },
+      "expected": {
+        "monthlyEmployeeCpf": "625",
+        "monthlyEmployerCpf": "625",
+        "monthlyTotalCpf": "1250",
+        "monthlyMaCents": "52500",
+        "monthlySaRaCents": "55000",
+        "monthlyOaCents": "17500",
+        "isRa": true
+      },
+      "derivation": [
+        "Age 61-65 (2026): 12.5% ee, 12.5% er, 25% total on S$5,000",
+        "Total = 1,250, ee = 625, er = 625; MA 42% = 525.00, RA 44% = 550.00, OA = 175.00"
+      ]
+    },
+    {
+      "id": "SG-CPF-2026-LAW-CASE5",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sg-cpf-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "CPF-2026-S1",
+        "docs/LAW-SPEC.md#case-5"
+      ],
+      "input": {
+        "year": "2026",
+        "ageBand": "66to70",
+        "monthlyOW": "4000",
+        "annualBonus": "0",
+        "frsMet": false
+      },
+      "expected": {
+        "monthlyEmployeeCpf": "300",
+        "monthlyEmployerCpf": "360",
+        "monthlyTotalCpf": "660",
+        "monthlyMaCents": "41996",
+        "monthlySaRaCents": "19998",
+        "monthlyOaCents": "4006",
+        "isRa": true
+      },
+      "derivation": [
+        "Age 66-70 (2026): 7.5% ee, 9% er, 16.5% total on S$4,000",
+        "Total = 660, ee = 300, er = 360; MA = 660*0.6363 = 419.96, RA = 660*0.3030 = 199.98, OA = 40.06"
+      ]
+    },
+    {
+      "id": "SG-CPF-2026-DEFAULT-AW-CAP",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "sg-cpf-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "CPF-2026-S1",
+        "CPF-2026-S2",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "year": "2026",
+        "ageBand": "le35",
+        "monthlyOW": "7500",
+        "annualBonus": "15000",
+        "frsMet": false
+      },
+      "expected": {
+        "owCeiling": "8000",
+        "eligibleOW": "7500",
+        "monthlyEmployeeCpf": "1500",
+        "monthlyEmployerCpf": "1275",
+        "monthlyTotalCpf": "2775",
+        "takeHomeMonthly": "6000",
+        "awCeiling": "12000",
+        "eligibleAW": "12000",
+        "excessAW": "3000",
+        "awTotalCpf": "4440",
+        "annualTotalCpf": "37740",
+        "status": "awCapped"
+      },
+      "derivation": [
+        "Annual eligible OW = 7,500 * 12 = 90,000; remaining AW cap = 102,000 - 90,000 = 12,000",
+        "Eligible AW = 12,000 (excess 3,000 exempt); AW CPF = 12,000 * 0.37 = 4,440",
+        "Annual Total CPF = 2,775 * 12 + 4,440 = 37,740"
+      ]
+    },
+    {
+      "id": "SG-CPF-2025-OW-CAP-7400",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "sg-cpf-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "CPF-2025-OW-CAP",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "year": "2025",
+        "ageBand": "le35",
+        "monthlyOW": "7500",
+        "annualBonus": "15000",
+        "frsMet": false
+      },
+      "expected": {
+        "owCeiling": "7400",
+        "eligibleOW": "7400",
+        "excessOW": "100",
+        "monthlyTotalCpf": "2738",
+        "monthlyEmployeeCpf": "1480",
+        "monthlyEmployerCpf": "1258",
+        "awCeiling": "13200",
+        "eligibleAW": "13200",
+        "excessAW": "1800",
+        "status": "bothCapped"
+      },
+      "derivation": [
+        "2025 OW cap S$7,400: S$7,500 leaves S$100/mo exempt",
+        "Total = 7,400 * 0.37 = 2,738; AW cap = 102,000 - 88,800 = 13,200; excess AW = 1,800"
+      ]
+    },
+    {
+      "id": "SG-CPF-2025-SENIOR-56TO60",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "sg-cpf-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "CPF-2025-RATES",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "year": "2025",
+        "ageBand": "56to60",
+        "monthlyOW": "5000",
+        "annualBonus": "0",
+        "frsMet": false
+      },
+      "expected": {
+        "monthlyEmployeeCpf": "850",
+        "monthlyEmployerCpf": "775",
+        "monthlyTotalCpf": "1625",
+        "isRa": true
+      },
+      "derivation": [
+        "2025 56-60 rate: 17% ee (850), 15.5% er (775), 32.5% total (1,625)"
+      ]
+    },
+    {
+      "id": "SG-CPF-2026-FRS-MET-REDIRECT",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "sg-cpf-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "CPF-2025-SA-CLOSURE",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "year": "2026",
+        "ageBand": "56to60",
+        "monthlyOW": "5000",
+        "annualBonus": "0",
+        "frsMet": true
+      },
+      "expected": {
+        "monthlyTotalCpf": "1700",
+        "monthlyMaCents": "52496",
+        "monthlySaRaCents": "0",
+        "monthlyRaRedirectedCents": "57494",
+        "monthlyOaCents": "117504"
+      },
+      "derivation": [
+        "Age 56-60 with FRS met: RA share (574.94) redirects to OA -> OA = 1700.00 - 524.96 = 1175.04"
+      ]
+    },
+    {
+      "id": "SG-CPF-2026-GT70-ZERO",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-cpf-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "CPF-2026-S1"
+      ],
+      "input": {
+        "year": "2026",
+        "ageBand": "gt70",
+        "monthlyOW": "4000",
+        "annualBonus": "0",
+        "frsMet": false
+      },
+      "expected": {
+        "monthlyEmployeeCpf": "200",
+        "monthlyEmployerCpf": "300",
+        "monthlyTotalCpf": "500",
+        "monthlyOaCents": "4000",
+        "monthlySaRaCents": "4000",
+        "monthlyMaCents": "42000"
+      },
+      "derivation": [
+        "Age >70: 5% ee (200), 7.5% er (300), 12.5% total (500); MA 84% = 420.00, RA 8% = 40.00, OA = 40.00"
+      ]
+    },
+    {
+      "id": "SG-CPF-2026-ZERO-WAGE",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-cpf-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "CPF-2026-S1"
+      ],
+      "input": {
+        "year": "2026",
+        "ageBand": "le35",
+        "monthlyOW": "0",
+        "annualBonus": "0",
+        "frsMet": false
+      },
+      "expected": {
+        "monthlyTotalCpf": "0",
+        "monthlyEmployeeCpf": "0",
+        "monthlyEmployerCpf": "0",
+        "awCeiling": "102000",
+        "status": "within"
+      },
+      "derivation": [
+        "Zero OW and zero bonus yield zero CPF and full S$102,000 AW ceiling headroom"
+      ]
+    },
+    {
+      "id": "SG-CPF-2026-LOWWAGE-EXACT-66TO70-620",
+      "kind": "rounding-edge",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-cpf-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "CPF-2026-LOWWAGE-FORMULA"
+      ],
+      "input": {
+        "year": "2026",
+        "ageBand": "66to70",
+        "monthlyOW": "620",
+        "annualBonus": "0",
+        "frsMet": false
+      },
+      "expected": {
+        "monthlyEmployeeCpf": "27",
+        "monthlyEmployerCpf": "56",
+        "monthlyTotalCpf": "83",
+        "status": "lowWage"
+      },
+      "derivation": [
+        "Exact rational phase-in for 66-70 at S$620: ee = floor(0.225 * (620 - 500)) = floor(27.0) = 27 (fixes legacy IEEE-754 26.999999999999996 -> 26 bug)",
+        "er base = round(620 * 0.09) = round(55.8) = 56; total = 56 + 27 = 83"
+      ]
+    },
+    {
+      "id": "SG-CPF-2025-EXACT-HALF-DOLLAR-61TO65-4300",
+      "kind": "rounding-edge",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-cpf-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "CPF-2025-RATES",
+        "CPF-ROUNDING-RULES"
+      ],
+      "input": {
+        "year": "2025",
+        "ageBand": "61to65",
+        "monthlyOW": "4300",
+        "annualBonus": "0",
+        "frsMet": false
+      },
+      "expected": {
+        "monthlyTotalCpf": "1011",
+        "monthlyEmployeeCpf": "494",
+        "monthlyEmployerCpf": "517"
+      },
+      "derivation": [
+        "Exact 4300 * 0.235 = 1010.50 -> HALF_UP rounds 50 cents up to S$1,011 (fixes legacy IEEE-754 1010.4999999999999 -> 1010 bug)",
+        "ee = floor(4300 * 0.115) = floor(494.5) = 494; er = 1011 - 494 = 517"
+      ]
+    },
+    {
+      "id": "SG-CPF-2026-EXACT-HALF-CENT-LE35-1215",
+      "kind": "rounding-edge",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-cpf-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "CPF-ALLOCATION-2026"
+      ],
+      "input": {
+        "year": "2026",
+        "ageBand": "le35",
+        "monthlyOW": "1215",
+        "annualBonus": "0",
+        "frsMet": false
+      },
+      "expected": {
+        "monthlyTotalCpf": "450",
+        "monthlyEmployeeCpf": "243",
+        "monthlyEmployerCpf": "207",
+        "monthlyMaCents": "9729",
+        "monthlySaRaCents": "7295",
+        "monthlyOaCents": "27976"
+      },
+      "derivation": [
+        "total = round(1215 * 0.37) = round(449.55) = 450; ee = floor(1215 * 0.20) = 243; er = 207",
+        "SA = round(450 * 0.1621, 2) = round(72.945, 2) = 72.95 (fixes legacy IEEE-754 72.94499999999999 -> 72.94 bug)",
+        "MA = round(450 * 0.2162, 2) = 97.29; OA = 450.00 - 97.29 - 72.95 = 279.76"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "SG-CPF-AMOUNT-001: Whole non-negative SGD up to 300,000 rejecting fractions, negatives and malformed separators",
+      "digits": 0,
+      "decimal": ".",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "300000",
+      "grouped": [
+        "7,500",
+        7500
+      ],
+      "extra": [
+        [
+          "8000",
+          8000
+        ],
+        [
+          "12.5",
+          null
+        ],
+        [
+          "1,00",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "300000",
+          300000
+        ],
+        [
+          "300001",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "monthlyOWField": {
+        "basis": "SG-CPF-FIELD-OW-001: Invalid monthlyOW retracts monthlyTotalCpf and recovers cleanly",
+        "field": "monthlyOW",
+        "outputId": "monthlyTotalCpf",
+        "valid": [
+          "7500",
+          2775
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "12.5",
+            null
+          ],
+          [
+            "1,00",
+            null
+          ],
+          [
+            "50001",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "7500",
+            2775
+          ]
+        ]
+      },
+      "annualBonusField": {
+        "basis": "SG-CPF-FIELD-AW-001: Invalid annualBonus retracts annualTotalCpf and recovers cleanly",
+        "field": "annualBonus",
+        "outputId": "annualTotalCpf",
+        "valid": [
+          "15000",
+          37740
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-100",
+            null
+          ],
+          [
+            "100.5",
+            null
+          ],
+          [
+            "300001",
+            null
+          ],
+          [
+            "0",
+            33300
+          ],
+          [
+            "15000",
+            37740
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "owCeiling2026Boundary": {
+        "basis": "CPF-2026-OW-CAP-8000: 2026 OW monthly ceiling caps eligible OW at S$8,000",
+        "field": "monthlyOW",
+        "outputId": "excessOW",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "year": "2026",
+            "monthlyOW": "7999"
+          },
+          0
+        ],
+        "at": [
+          {
+            "year": "2026",
+            "monthlyOW": "8000"
+          },
+          0
+        ],
+        "after": [
+          {
+            "year": "2026",
+            "monthlyOW": "8001"
+          },
+          1
+        ]
+      },
+      "owCeiling2025Boundary": {
+        "basis": "CPF-2025-OW-CAP-7400: 2025 OW monthly ceiling caps eligible OW at S$7,400",
+        "field": "monthlyOW",
+        "outputId": "excessOW",
+        "evaluationDate": "2025-06-01",
+        "before": [
+          {
+            "year": "2025",
+            "monthlyOW": "7399"
+          },
+          0
+        ],
+        "at": [
+          {
+            "year": "2025",
+            "monthlyOW": "7400"
+          },
+          0
+        ],
+        "after": [
+          {
+            "year": "2025",
+            "monthlyOW": "7401"
+          },
+          1
+        ]
+      },
+      "lowWage50Boundary": {
+        "basis": "CPF-LOWWAGE-50-CLIFF: Monthly OW <= S$50 attracts S$0 CPF; S$51 triggers employer share",
+        "field": "monthlyOW",
+        "outputId": "monthlyTotalCpf",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "year": "2026",
+            "monthlyOW": "49"
+          },
+          0
+        ],
+        "at": [
+          {
+            "year": "2026",
+            "monthlyOW": "50"
+          },
+          0
+        ],
+        "after": [
+          {
+            "year": "2026",
+            "monthlyOW": "51"
+          },
+          9
+        ]
+      }
+    }
+  }
+}

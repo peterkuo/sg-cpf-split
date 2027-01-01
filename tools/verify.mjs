@@ -396,3 +396,59 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
 });
+
+test('calculator-kit LAW_META, reviewDue notice, exact IEEE-754 fixes, retraction & v1->v2 migration', () => {
+  assert.equal(calc.LAW_META.region, 'SG');
+  assert.equal(calc.LAW_META.taxYear, 2026);
+  assert.equal(calc.LAW_META.effectiveFrom, '2026-01-01');
+  assert.equal(calc.LAW_META.reviewDue, '2027-01-01');
+  assert.equal(calc.checkReviewDue(new Date('2026-12-31T15:59:59Z')).due, false);
+  assert.equal(calc.checkReviewDue(new Date('2027-01-01T00:00:00Z')).due, false);
+  assert.equal(calc.checkReviewDue(new Date('2027-01-02T00:00:00Z')).due, true);
+
+  // Strict retraction on invalid inputs & out-of-window evaluationDate
+  for (const bad of ['', '-1', '12.5', '1,00', '50001']) {
+    const r = calc.evaluate({ year: '2026', ageBand: 'le35', monthlyOW: bad, annualBonus: '0', frsMet: false });
+    assert.equal(r.ok, false, `expected reject for monthlyOW=${JSON.stringify(bad)}`);
+  }
+  assert.equal(calc.evaluate({ year: '2026', ageBand: 'le35', monthlyOW: '6000', annualBonus: '300001', frsMet: false }).ok, false);
+  assert.equal(calc.evaluate({ year: '2026', ageBand: 'le35', monthlyOW: '6000', annualBonus: '0', frsMet: false }, { evaluationDate: '2027-01-01' }).ok, false);
+
+  // Exact IEEE-754 fixes verified against CPF Board rounding rules
+  const fixHalfDollar = calc.computeCpfSplit({ year: '2025', ageBand: '61to65', monthlyOW: 4300, annualBonus: 0 });
+  assert.equal(fixHalfDollar.monthly.totalCpf, 1011);
+  assert.equal(fixHalfDollar.monthly.employeeCpf, 494);
+  assert.equal(fixHalfDollar.monthly.employerCpf, 517);
+
+  const fixLowWage = calc.computeCpfSplit({ year: '2026', ageBand: '66to70', monthlyOW: 620, annualBonus: 0 });
+  assert.equal(fixLowWage.monthly.employeeCpf, 27);
+  assert.equal(fixLowWage.monthly.totalCpf, 83);
+
+  const fixHalfCent = calc.computeCpfSplit({ year: '2026', ageBand: 'le35', monthlyOW: 1215, annualBonus: 0 });
+  assert.equal(fixHalfCent.monthly.ma, 97.29);
+  assert.equal(fixHalfCent.monthly.saRa, 72.95);
+  assert.equal(fixHalfCent.monthly.oa, 279.76);
+
+  // Non-destructive v1 -> v2 migration + lossless rollback projection + corrupt/future preservation
+  const makeMem = init => {
+    const m = new Map(Object.entries(init));
+    return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) };
+  };
+  const v1Sample = { schemaVersion: 1, year: '2025', ageBand: '56to60', monthlyOW: 7200, annualBonus: 8000, frsMet: true };
+  const s1 = makeMem({ [calc.STORAGE_KEYS.stateV1]: JSON.stringify(v1Sample) });
+  const m1 = calc.loadMigratedState(s1);
+  assert.equal(m1.status, 'migrated');
+  assert.deepEqual(m1.state, { year: '2025', ageBand: '56to60', monthlyOW: 7200, annualBonus: 8000, frsMet: true });
+  assert.deepEqual(JSON.parse(s1.getItem(calc.STORAGE_KEYS.stateV1)), v1Sample);
+  const proj = calc.projectV2ToV1(JSON.parse(s1.getItem(calc.STORAGE_KEYS.stateV2)));
+  assert.equal(proj.lossless, true);
+  assert.deepEqual(proj.v1State, v1Sample);
+
+  const sBad = makeMem({ [calc.STORAGE_KEYS.stateV2]: '{bad' });
+  assert.equal(calc.loadMigratedState(sBad).status, 'corrupt-v2-preserved');
+  assert.equal(sBad.getItem(calc.STORAGE_KEYS.stateV2), '{bad');
+
+  const sFut = makeMem({ [calc.STORAGE_KEYS.stateV2]: JSON.stringify({ ...v1Sample, schemaVersion: 99 }) });
+  assert.equal(calc.loadMigratedState(sFut).status, 'unsupported-future-schema-preserved');
+  assert.equal(JSON.parse(sFut.getItem(calc.STORAGE_KEYS.stateV2)).schemaVersion, 99);
+});

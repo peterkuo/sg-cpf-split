@@ -169,7 +169,34 @@ button:active { filter: brightness(0.92) }
 .status-pill[data-status="owCapped"],
 .status-pill[data-status="lowWage"] { background: var(--warn-soft); color: var(--warn) }
 .status-pill[data-status="awCapped"],
-.status-pill[data-status="bothCapped"] { background: var(--danger-soft); color: var(--danger) }
+.status-pill[data-status="bothCapped"],
+.status-pill[data-status="invalid"] { background: var(--danger-soft); color: var(--danger) }
+
+.review-banner {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  border: 1px solid #e6d1a8;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.field-error {
+  color: var(--danger) !important;
+  font-weight: 600;
+}
+
+.stepper input[aria-invalid="true"] {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
 .hero-metric {
   display: flex;
@@ -253,11 +280,12 @@ button:active { filter: brightness(0.92) }
 
 .split-tag {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 5px;
   font-size: 0.74rem;
   color: var(--muted);
   font-weight: 600;
+  line-height: 1.25;
 }
 
 .dot {
@@ -266,6 +294,7 @@ button:active { filter: brightness(0.92) }
   height: 8px;
   border-radius: 999px;
   flex: none;
+  transform: translateY(-0.04em);
 }
 .dot-oa { background: var(--accent) }
 .dot-sa { background: var(--ochre) }
@@ -624,3 +653,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     scroll-behavior: auto !important;
   }
 }
+
+@media (max-width: 600px) {
+  :root { --top-gap: 12px; }
+  .split-cell { padding: 7px 7px; }
+}
+
+dialog #language { max-width: 100%; min-height: 44px; margin-block: 8px; }
